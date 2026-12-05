@@ -1,0 +1,29 @@
+name = "tw-ext-store"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tw-ext-store"
+database_id = "这里填 wrangler d1 create 输出的 database_id"
+
+[vars]
+# 前端站点地址（GitHub Pages），GitHub 登录成功后会跳回这里
+SITE_URL = "https://zhaotang5.github.io/turbowarp-js"
+# 允许跨域访问的前端来源，逗号分隔
+ALLOWED_ORIGINS = "https://zhaotang5.github.io,http://localhost:8080"
+# 单文件上限（字节），默认 35MB
+MAX_UPLOAD_BYTES = "36700160"
+# 站点管理员用户名，逗号分隔，可管理所有项目
+ADMIN_USERNAMES = ""
+# GitHub OAuth App 的 Client ID（Client Secret 用 wrangler secret put 配置）
+GITHUB_CLIENT_ID = ""
+# 雨云对象存储（非敏感值，密钥用 wrangler secret put 配置）
+S3_ENDPOINT = "https://cn-sy1.rains3.com"
+S3_BUCKET = "your-bucket"
+S3_REGION = "us-east-1"
+# 可选：绑定自定义域名后的公开访问前缀，例如 https://files.example.com
+PUBLIC_BASE_URL = ""
+
+[observability]
+enabled = true
