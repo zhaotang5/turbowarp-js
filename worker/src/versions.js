@@ -1,6 +1,6 @@
-// 版本：签发直传 URL、登记版本、更新日志、下载、删除
+// 版本：签发上传地址、登记版本、更新日志、下载、删除
 
-import { HttpError, json, now, uid } from './util.js';
+import { HttpError, hex, hmac, json, now, uid } from './util.js';
 import { getUserFromRequest } from './auth.js';
 import {
   canManage,
@@ -17,6 +17,12 @@ const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
 function maxBytes(env) {
   return Number(env.MAX_UPLOAD_BYTES || DEFAULT_MAX_BYTES);
+}
+
+// 浏览器直传需要桶支持 CORS，雨云控制台没有这个入口，所以默认让文件经过 Worker 转发
+async function uploadSignature(env, key, exp) {
+  const secret = new TextEncoder().encode(`upload|${key}|${exp}`);
+  return hex(await hmac(secret, env.AUTH_SECRET || ''));
 }
 
 export function shapeVersion(row) {
@@ -60,15 +66,55 @@ export async function createUploadUrl(request, env, slug) {
 
   const key = `extensions/${project.id}/${uid()}/${Date.now()}-${fileName.replace(/[^\w.\-]/g, '_')}`;
   const expires = 900;
-  const uploadUrl = await presign(env, { key, method: 'PUT', expires });
+  const directUrl = await presign(env, { key, method: 'PUT', expires });
+
+  const exp = Math.floor(Date.now() / 1000) + expires;
+  const sig = await uploadSignature(env, key, exp);
+  const origin = new URL(request.url).origin;
 
   return json({
-    uploadUrl,
+    // uploadUrl 交给前端直接 PUT：指向 Worker 转发，浏览器只和 Worker 同域通信，不依赖桶的 CORS
+    uploadUrl: `${origin}/api/projects/${encodeURIComponent(slug)}/versions/upload?key=${encodeURIComponent(key)}&exp=${exp}&sig=${sig}`,
+    // 如果桶将来配好了跨域，前端可以改回用直传地址，少占 Worker 流量
+    directUrl,
     key,
     expiresIn: expires,
     headers: { 'Content-Type': 'text/javascript; charset=utf-8' },
     maxBytes: limit,
   });
+}
+
+// 文件经 Worker 转发到对象存储：浏览器只和 Worker 同域通信，不依赖桶的跨域配置
+export async function proxyUpload(request, env, slug) {
+  // 权限由签名保证（签名只发给有管理权限的人），这里不再要求 Authorization 头
+  const project = await getProjectBySlug(env, slug);
+  if (!project) throw new HttpError(404, '项目不存在');
+  const url = new URL(request.url);
+  const key = url.searchParams.get('key') || '';
+  const exp = Number(url.searchParams.get('exp') || 0);
+  const sig = url.searchParams.get('sig') || '';
+  const limit = maxBytes(env);
+
+  if (!key.startsWith(`extensions/${project.id}/`)) throw new HttpError(400, '文件 Key 不匹配');
+  if (!exp || exp * 1000 < Date.now()) throw new HttpError(400, '上传地址已过期，请重新发起');
+  if (sig !== (await uploadSignature(env, key, exp))) throw new HttpError(403, '上传签名无效');
+  if (!request.body) throw new HttpError(400, '缺少文件内容');
+
+  const declared = Number(request.headers.get('content-length') || 0);
+  if (declared > limit) throw new HttpError(413, `文件超过 ${(limit / 1024 / 1024).toFixed(0)} MB 限制`);
+
+  const putUrl = await presign(env, { key, method: 'PUT', expires: 300 });
+  const res = await fetch(putUrl, {
+    method: 'PUT',
+    body: request.body,
+    duplex: 'half',
+    headers: { 'content-type': 'text/javascript; charset=utf-8' },
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new HttpError(502, `对象存储写入失败（${res.status}）${detail ? ' ' + detail.slice(0, 120) : ''}`);
+  }
+  return json({ ok: true, key });
 }
 
 export async function commitVersion(request, env, slug) {
