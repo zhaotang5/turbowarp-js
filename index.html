@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TW Extension Store</title>
+<meta name="description" content="TurboWarp 扩展脚本托管站：发布版本、管理更新日志、按渠道分发。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <span class="brand-mark">TW</span>
+      <span class="brand-text" id="brand-text">Extension Store</span>
+    </a>
+    <form class="search" id="search-form" role="search">
+      <input id="search-input" type="search" placeholder="搜索扩展名称、简介或标识" autocomplete="off">
+    </form>
+    <nav class="nav" id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="loading">加载中...</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>TW Extension Store <code id="ver">V0.1.0</code></span>
+    <span class="dot">·</span>
+    <a href="https://docs.turbowarp.org/development/extensions/introduction" target="_blank" rel="noreferrer">TurboWarp 扩展文档</a>
+    <span class="dot">·</span>
+    <span>文件托管：雨云对象存储</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
