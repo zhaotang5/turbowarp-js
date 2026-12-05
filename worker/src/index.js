@@ -22,6 +22,7 @@ import {
   deleteVersion,
   downloadVersion,
   latestVersions,
+  proxyUpload,
   updateVersion,
 } from './versions.js';
 
@@ -52,6 +53,7 @@ const routes = [
 
   ['GET', /^\/api\/projects\/([^/]+)\/versions\/latest$/, (req, env, [, slug]) => latestVersions(req, env, slug)],
   ['POST', /^\/api\/projects\/([^/]+)\/versions\/upload-url$/, (req, env, [, slug]) => createUploadUrl(req, env, slug)],
+  ['PUT', /^\/api\/projects\/([^/]+)\/versions\/upload$/, (req, env, [, slug]) => proxyUpload(req, env, slug)],
   ['POST', /^\/api\/projects\/([^/]+)\/versions$/, (req, env, [, slug]) => commitVersion(req, env, slug)],
   ['PATCH', /^\/api\/projects\/([^/]+)\/versions\/([^/]+)$/, (req, env, [, slug, id]) => updateVersion(req, env, slug, id)],
   ['DELETE', /^\/api\/projects\/([^/]+)\/versions\/([^/]+)$/, (req, env, [, slug, id]) => deleteVersion(req, env, slug, id)],
@@ -80,7 +82,7 @@ function corsHeaders(request, env) {
   const ok = origin && (allowed.has(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin));
   return {
     'Access-Control-Allow-Origin': ok ? origin : 'null',
-    'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
