@@ -19,11 +19,13 @@ ADMIN_USERNAMES = ""
 # GitHub OAuth App 的 Client ID（Client Secret 用 wrangler secret put 配置）
 GITHUB_CLIENT_ID = ""
 # 雨云对象存储（非敏感值，密钥用 wrangler secret put 配置）
-S3_ENDPOINT = "https://cn-sy1.rains3.com"
-S3_BUCKET = "your-bucket"
+# S3_ENDPOINT 取雨云控制台的「API 端点」，不是「访问地址」
+S3_ENDPOINT = "https://cn-nb2.rains3.com"
+S3_BUCKET = "turbowarp-js"
+# 雨云不同集群接受的 region 不一样，部署后访问 /api/diagnostics/s3 会报出正确的值
 S3_REGION = "us-east-1"
-# 可选：绑定自定义域名后的公开访问前缀，例如 https://files.example.com
-PUBLIC_BASE_URL = ""
+# 桶的「访问地址」，公开项目脚本直链的前缀
+PUBLIC_BASE_URL = "https://turbowarp-js.cn-nb2.rains3.com"
 
 [observability]
 enabled = true
