@@ -17,26 +17,25 @@ Cloudflare Workers      鉴权、权限、版本登记、签发直传 URL
 ## 目录结构
 
 ```
-.
-├── index.html              前端首页（hash 路由）
-├── assets/
-│   ├── config.js           部署前唯一需要改的地方：apiBase
-│   ├── app.js              前端逻辑（路由、页面、上传）
-│   └── style.css
-└── worker/
-    ├── wrangler.toml       Worker 配置
-    ├── schema.sql          D1 表结构
-    ├── package.json
-    ├��─ test/smoke.mjs      本地冒烟测试（22 项）
-    └── src/
-        ├── index.js        路由分发 + CORS
-        ├── accounts.js     邮箱注册 / 登录 / 改密
-        ├── auth.js         PBKDF2 密码散列 + HMAC 令牌
-        ├── github.js       GitHub OAuth
-        ├── projects.js     项目、可见性、管理组
-        ├── versions.js     版本、渠道、更新日志、下载
-        ├── s3.js           SigV4 预签名（直传 / 直下 / 删除）
-        └── util.js
+index.html              前端首页（hash 路由）
+assets/
+  config.js             部署前唯一要改的地方：apiBase
+  app.js                前端逻辑（路由、页面、上传）
+  style.css
+worker/
+  wrangler.toml         Worker 配置
+  schema.sql            D1 表结构
+  package.json
+  test/smoke.mjs        本地冒烟测试（22 项）
+  src/
+    index.js            路由分发 + CORS
+    accounts.js         邮箱注册 / 登录 / 改密
+    auth.js             PBKDF2 密码散列 + HMAC 令牌
+    github.js           GitHub OAuth
+    projects.js         项目、可见性、管理组
+    versions.js         版本、渠道、更新日志、下载
+    s3.js               SigV4 预签名（直传 / 直下 / 删除）
+    util.js
 ```
 
 ## 已实现功能（对应需求编号）
