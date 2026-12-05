@@ -2,6 +2,7 @@
 
 import { HttpError, json } from './util.js';
 import { changePassword, login, me, register } from './accounts.js';
+import { probeStorage } from './diagnostics.js';
 import { githubCallback, githubStart, githubUnlink } from './github.js';
 import {
   addMember,
@@ -26,6 +27,7 @@ import {
 
 const routes = [
   ['GET', /^\/api\/health$/, () => json({ ok: true, service: 'tw-ext-store', version: '0.1.0' })],
+  ['GET', /^\/api\/diagnostics\/s3$/, (req, env) => probeStorage(req, env)],
 
   ['POST', /^\/api\/auth\/register$/, (req, env) => register(req, env)],
   ['POST', /^\/api\/auth\/login$/, (req, env) => login(req, env)],

@@ -34,9 +34,11 @@ async function signingKey(secretKey, dateStamp, region, service) {
 /**
  * 生成 SigV4 预签名 URL，仅签名 host 头，负载使用 UNSIGNED-PAYLOAD。
  * 适用于 path-style 访问：{endpoint}/{bucket}/{key}
+ * region 可显式覆盖，用来适配不同集群（见 diagnostics.js）。
  */
-export async function presign(env, { key, method = 'GET', expires = 900 }) {
-  const { endpoint, bucket, region, accessKey, secretKey } = baseConfig(env);
+export async function presign(env, { key, method = 'GET', expires = 900, region: regionOverride } = {}) {
+  const { endpoint, bucket, region: configuredRegion, accessKey, secretKey } = baseConfig(env);
+  const region = regionOverride || configuredRegion;
   const host = new URL(endpoint).host;
   const canonicalUri = `/${bucket}/${encodePath(key)}`;
 
