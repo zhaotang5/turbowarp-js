@@ -48,7 +48,7 @@ const env = {
   ADMIN_USERNAMES: '',
 };
 
-// 拦截对象存储的 HEAD / DELETE，返回可用的假响应
+// 拦截对象存储的 HEAD / PUT / DELETE，返回可用的假响应
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init = {}) => {
   const target = String(url);
@@ -56,7 +56,7 @@ globalThis.fetch = async (url, init = {}) => {
     if ((init.method || 'GET') === 'HEAD') {
       return new Response(null, { status: 200, headers: { 'content-length': '4096', 'content-type': 'text/javascript' } });
     }
-    return new Response('', { status: 204 });
+    return new Response(null, { status: 204 });
   }
   return realFetch(url, init);
 };
@@ -153,12 +153,28 @@ let ticket = null;
   });
   assert.equal(res.status, 200, JSON.stringify(res.data));
   ticket = res.data;
-  assert.match(ticket.uploadUrl, /X-Amz-Signature=[0-9a-f]{64}$/);
+  assert.match(ticket.directUrl, /X-Amz-Signature=[0-9a-f]{64}$/);
+  assert.match(ticket.uploadUrl, /\/versions\/upload\?key=/);
   assert.ok(ticket.key.startsWith('extensions/'));
-  ok('签发雨云预签名直传地址');
+  ok('签发上传地址（Worker 转发 + 直传备用）');
 }
 
-// 8. 超限文件被拒
+// 8. 经 Worker 转发上传，不依赖桶的 CORS
+{
+  const path = ticket.uploadUrl.replace('https://api.test', '');
+  const res = await worker.fetch(
+    new Request(`https://api.test${path}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'text/javascript; charset=utf-8' },
+      body: 'x'.repeat(4096),
+    }),
+    env,
+  );
+  assert.equal(res.status, 200, await res.clone().text());
+  ok('经 Worker 转发上传成功');
+}
+
+// 9. 超限文件被拒
 {
   const res = await call('POST', `/api/projects/${slug}/versions/upload-url`, {
     size: 40 * 1024 * 1024,
@@ -168,7 +184,7 @@ let ticket = null;
   ok('超过 35MB 拒绝签发');
 }
 
-// 9. 登记版本
+// 10. 登记版本
 let versionId = '';
 {
   const res = await call('POST', `/api/projects/${slug}/versions`, {
@@ -184,7 +200,7 @@ let versionId = '';
   ok('登记版本 0.1.0');
 }
 
-// 10. 重复版本号被拒
+// 11. 重复版本号被拒
 {
   const res = await call('POST', `/api/projects/${slug}/versions`, {
     version: '0.1.0',
@@ -196,7 +212,7 @@ let versionId = '';
   ok('重复版本号返回 409');
 }
 
-// 11. 非法版本号被拒
+// 12. 非法版本号被拒
 {
   const res = await call('POST', `/api/projects/${slug}/versions`, {
     version: 'v1',
@@ -208,7 +224,7 @@ let versionId = '';
   ok('非语义化版本号被拒');
 }
 
-// 12. 项目详情包含版本与直链
+// 13. 项目详情包含版本与直链
 {
   const res = await call('GET', `/api/projects/${slug}`, undefined, false);
   assert.equal(res.status, 200);
@@ -217,7 +233,7 @@ let versionId = '';
   ok('项目详情返回版本与脚本直链');
 }
 
-// 13. 首页列表
+// 14. 首页列表
 {
   const res = await call('GET', '/api/projects?q=Blocks', undefined, false);
   assert.equal(res.status, 200);
@@ -226,7 +242,7 @@ let versionId = '';
   ok('列表搜索命中');
 }
 
-// 14. 下载计数
+// 15. 下载计数
 {
   const res = await call('GET', `/api/projects/${slug}/versions/${versionId}/download`, undefined, false);
   assert.equal(res.status, 302);
@@ -236,7 +252,7 @@ let versionId = '';
   ok('下载跳转并累计次数');
 }
 
-// 15. 私密项目权限
+// 16. 私密项目权限
 let privateSlug = '';
 {
   const res = await call('POST', '/api/projects', {
@@ -254,7 +270,7 @@ let privateSlug = '';
   ok('私密项目仅管理组可见');
 }
 
-// 16. 私密项目下载走签名地址
+// 17. 私密项目下载走签名地址
 {
   const version = await call('POST', `/api/projects/${privateSlug}/versions/upload-url`, {
     size: 2048,
@@ -276,7 +292,7 @@ let privateSlug = '';
   ok('私密项目下载使用预签名地址');
 }
 
-// 17. 添加管理组成员
+// 18. 添加管理组成员
 let bobToken = '';
 {
   const reg = await call('POST', '/api/auth/register', {
@@ -300,7 +316,7 @@ let bobToken = '';
   ok('管理组添加管理员并生效');
 }
 
-// 18. 非成员无法发布版本
+// 19. 非成员无法发布版本
 {
   token = bobToken;
   const forbiddenSlug = privateSlug;
@@ -312,7 +328,7 @@ let bobToken = '';
   ok('非成员上传被拒 403');
 }
 
-// 19. 归档后从列表消失
+// 20. 归档后从列表消失
 {
   token = '';
   const before = await call('POST', '/api/auth/login', { account: 'alice', password: 'password123' }, false);
@@ -324,7 +340,7 @@ let bobToken = '';
   ok('归档后不再出现在列表');
 }
 
-// 20. 删除版本
+// 21. 删除版本
 {
   const res = await call('DELETE', `/api/projects/${slug}/versions/${versionId}`);
   assert.equal(res.status, 200);
@@ -333,7 +349,7 @@ let bobToken = '';
   ok('删除版本并清理文件');
 }
 
-// 21. 编辑更新日志与渠道
+// 22. 编辑更新日志与渠道
 {
   const up = await call('POST', `/api/projects/${slug}/versions/upload-url`, { size: 1024, fileName: 'v2.js' });
   const created = await call('POST', `/api/projects/${slug}/versions`, {
@@ -354,7 +370,7 @@ let bobToken = '';
   ok('修改版本渠道与更新日志');
 }
 
-// 22. 软删除项目
+// 23. 软删除项目
 {
   const res = await call('DELETE', `/api/projects/${slug}`, { hard: false });
   assert.equal(res.status, 200);
