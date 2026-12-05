@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute tw-ext-store --file=./schema.sql --remote",
-    "db:init:local": "wrangler d1 execute tw-ext-store --file=./schema.sql --local",
+    "db:init": "wrangler d1 execute turbowarp-js --file=./schema.sql --remote",
+    "db:init:local": "wrangler d1 execute turbowarp-js --file=./schema.sql --local",
     "tail": "wrangler tail"
   },
   "devDependencies": {

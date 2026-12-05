@@ -4,8 +4,8 @@ compatibility_date = "2025-06-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "tw-ext-store"
-database_id = "这里填 wrangler d1 create 输出的 database_id"
+database_name = "turbowarp-js"
+database_id = "58074c7f-a7b6-4874-9bef-6c8b0784a715"
 
 [vars]
 # 前端站点地址（GitHub Pages），GitHub 登录成功后会跳回这里
