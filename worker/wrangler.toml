@@ -8,10 +8,10 @@ database_name = "turbowarp-js"
 database_id = "58074c7f-a7b6-4874-9bef-6c8b0784a715"
 
 [vars]
-# 前端站点地址（GitHub Pages），GitHub 登录成功后会跳回这里
-SITE_URL = "https://zhaotang5.github.io/turbowarp-js"
-# 允许跨域访问的前端来源，逗号分隔
-ALLOWED_ORIGINS = "https://zhaotang5.github.io,http://localhost:8080"
+# 前端站点地址（Cloudflare Pages），GitHub 登录成功后会跳回这里
+SITE_URL = "https://turbowarp-js-c9d.pages.dev"
+# 允许跨域访问的前端来源，逗号分隔（GitHub Pages 也一并放行）
+ALLOWED_ORIGINS = "https://turbowarp-js-c9d.pages.dev,https://zhaotang5.github.io,http://localhost:8080"
 # 单文件上限（字节），默认 35MB
 MAX_UPLOAD_BYTES = "36700160"
 # 站点管理员用户名，逗号分隔，可管理所有项目
