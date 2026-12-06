@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TW Extension Store</title>
 <meta name="description" content="TurboWarp 扩展脚本托管站：发布版本、管理更新日志、按渠道分发。">
+<link rel="stylesheet" href="oreui.css">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -22,22 +23,23 @@
 </header>
 
 <main class="wrap" id="app">
-  <div class="loading">加载中...</div>
+  <div class="loading"><ore-spinner></ore-spinner><span>加载中...</span></div>
 </main>
 
 <footer class="footer">
   <div class="wrap">
-    <span>TW Extension Store <code id="ver">V0.1.0</code></span>
+    <span>TW Extension Store <code id="ver">V0.1.1</code></span>
     <span class="dot">·</span>
     <a href="https://docs.turbowarp.org/development/extensions/introduction" target="_blank" rel="noreferrer">TurboWarp 扩展文档</a>
     <span class="dot">·</span>
-    <span>文件托管：雨云对象存储</span>
+    <span>界面：OreUI · 文件托管：雨云对象存储</span>
   </div>
 </footer>
 
 <div class="toast" id="toast" hidden></div>
 
 <script src="assets/config.js"></script>
+<script src="assets/oreui.bundle.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
